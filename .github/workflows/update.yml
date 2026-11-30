@@ -1,0 +1,60 @@
+name: build-standard-package
+
+# 每周一 03:00 UTC 自动检查 wp.org;有新版才组包发 Release。
+# 也可手动触发:force=true 时无视版本对比强制重组发布。
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "强制重组发布(即使版本没变)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 查 wp.org 是否有新版
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"; echo "手动强制发布"; exit 0
+          fi
+          set +e
+          python3 build_package.py --check
+          rc=$?
+          set -e
+          if [ $rc -eq 10 ]; then echo "changed=true" >> "$GITHUB_OUTPUT";
+          elif [ $rc -eq 0 ]; then echo "changed=false" >> "$GITHUB_OUTPUT";
+          else echo "check 异常退出 rc=$rc"; exit 1; fi
+
+      - name: 组包
+        if: steps.check.outputs.changed == 'true'
+        run: python3 build_package.py
+
+      - name: 发 Release
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="pkg-$(date -u +%Y%m%d)-${{ github.run_number }}"
+          NOTES=$(python3 -c "
+          import json
+          m = json.load(open('dist/manifest.json'))
+          print('标准插件包(10 插件 + Blocksy 父/子主题),组包于 ' + m['built_at'])
+          print()
+          [print('- ' + i['slug'] + ' ' + i['version']) for i in m['items']]
+          ")
+          gh release create "$TAG" \
+            dist/standard-package.tar.gz dist/manifest.json dist/SHA256SUMS \
+            --title "标准插件包 $TAG" --notes "$NOTES"
+          echo "已发布 $TAG"

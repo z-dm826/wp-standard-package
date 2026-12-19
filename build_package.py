@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""组标准插件包:从 wp.org 拉 10 插件 + Blocksy 主题最新版,子主题由本仓
+"""组标准插件包:从 wp.org 拉 8 插件 + Blocksy 主题最新版,子主题由本仓
 blocksy-child/ 源文件现打 zip,产出 dist/standard-package.tar.gz + manifest.json。
+
+基线(2026-12-13 定版,2026-12-19 更新):CF7+Flamingo 已退役,由 WP Inquiry
+Chatbot 替代;chatbot 是自研插件、不在 wp.org,走它自己的 Gitea 更新通道
+(wpi_update_token),不进本包、不公开发布。
 
 用法:
   build_package.py            # 组包(版本与 latest release 相同也照组)
@@ -21,7 +25,7 @@ import urllib.request
 import zipfile
 
 PLUGINS = [
-    "blocksy-companion", "secure-custom-fields", "contact-form-7", "flamingo",
+    "blocksy-companion", "secure-custom-fields",
     "fluent-smtp", "wp-seopress", "admin-site-enhancements", "redis-cache",
     "complianz-gdpr", "insert-headers-and-footers",
 ]

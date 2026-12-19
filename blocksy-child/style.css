@@ -1,6 +1,21 @@
 /*
 Theme Name: Blocksy Child
 Template: blocksy
-Description: Placeholder — replace with the real Blocksy Child theme.
-Version: 1.0.0
+Description: 舰队标准子主题种子：GTM 加载器（选项 fork_gtm_container）、GA4 点击桥、chatbot 表单产品页加载。
+Version: 1.1.0
 */
+
+/*
+ * Blocksy 2.1.65 把调色板变量改名（--paletteColorN → --theme-palette-color-N），
+ * 旧名未定义时吸顶底色变透明。8 个别名把旧名映射回新名，老代码继续生效。
+ */
+:root {
+	--paletteColor1: var(--theme-palette-color-1);
+	--paletteColor2: var(--theme-palette-color-2);
+	--paletteColor3: var(--theme-palette-color-3);
+	--paletteColor4: var(--theme-palette-color-4);
+	--paletteColor5: var(--theme-palette-color-5);
+	--paletteColor6: var(--theme-palette-color-6);
+	--paletteColor7: var(--theme-palette-color-7);
+	--paletteColor8: var(--theme-palette-color-8);
+}

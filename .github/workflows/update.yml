@@ -50,7 +50,7 @@ jobs:
           NOTES=$(python3 -c "
           import json
           m = json.load(open('dist/manifest.json'))
-          print('标准插件包(10 插件 + Blocksy 父/子主题),组包于 ' + m['built_at'])
+          print('标准插件包(8 插件 + Blocksy 父/子主题;chatbot 走自有更新通道),组包于 ' + m['built_at'])
           print()
           [print('- ' + i['slug'] + ' ' + i['version']) for i in m['items']]
           ")
